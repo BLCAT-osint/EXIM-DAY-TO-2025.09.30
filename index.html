@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXIM 关键矿产相关授权项目分析仪表盘（2006–2025）</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-shield-halved"></i>
+                <span>EXIM 关键矿产分析</span>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active"><a href="#"><i class="fas fa-chart-line"></i> 总览</a></li>
+                    <li><a href="#map-section"><i class="fas fa-map-marked-alt"></i> 地理分布</a></li>
+                    <li><a href="#table-section"><i class="fas fa-table"></i> 项目明细</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <p>数据更新至 FY25 Q4</p>
+                <p>数据来源：美国进出口银行（EXIM）Data.gov 授权数据</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <h1>EXIM 关键矿产相关授权项目分析</h1>
+                <div class="user-info">
+                    <span class="badge" style="cursor: default;"><i class="fas fa-check-circle" style="margin-right: 5px;"></i>官方数据筛选分析</span>
+                </div>
+            </header>
+
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-dollar-sign"></i></div>
+                    <div class="kpi-info">
+                        <h3>总授权金额</h3>
+                        <p id="total-amount">$0</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-project-diagram"></i></div>
+                    <div class="kpi-info">
+                        <h3>项目总数</h3>
+                        <p id="total-count">0</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-earth-americas"></i></div>
+                    <div class="kpi-info">
+                        <h3>涉及国家/地区</h3>
+                        <p id="country-count">0</p>
+                    </div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon"><i class="fas fa-gem"></i></div>
+                    <div class="kpi-info">
+                        <h3>涉及关键矿产类别</h3>
+                        <p id="mineral-count">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="viz-grid">
+                <div class="viz-card map-container" id="map-section">
+                    <div class="card-header">
+                        <h2>关键矿产相关授权项目地理分布</h2>
+                        <i class="fas fa-expand-alt"></i>
+                    </div>
+                    <div id="map"></div>
+                </div>
+
+                <div class="viz-card">
+                    <div class="card-header">
+                        <h2>年度授权金额趋势</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="viz-card">
+                    <div class="card-header">
+                        <h2>关键矿产类别分布</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="mineralChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="viz-card">
+                    <div class="card-header">
+                        <h2>授权金额前 10 的国家/地区</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="countryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="viz-card" style="grid-column: span 2;">
+                    <div class="card-header">
+                        <h2>授权项目参与方资金链路（Sankey）</h2>
+                    </div>
+                    <div class="sankey-legend">
+                        <div class="legend-item" style="--role-color: #fb923c;"><span>贷款方</span><i class="fas fa-chevron-right"></i></div>
+                        <div class="legend-item" style="--role-color: #38bdf8;"><span>出口商</span><i class="fas fa-chevron-right"></i></div>
+                        <div class="legend-item" style="--role-color: #4ade80;"><span>借款方</span><i class="fas fa-chevron-right"></i></div>
+                        <div class="legend-item" style="--role-color: #c084fc;"><span>偿付担保方</span></div>
+                    </div>
+                    <div class="chart-container">
+                        <div id="echartsSankey" style="width: 100%; height: 100%;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="table-section" id="table-section">
+                <div class="viz-card">
+                    <div class="card-header">
+                        <h2>授权项目明细</h2>
+                    </div>
+
+                    <div class="field-legend" style="margin-bottom:1.5rem; padding:1.25rem 1.5rem; background:rgba(15,23,42,0.6); border:1px solid var(--border); border-radius:0.75rem; font-size:0.82rem; color:var(--text-muted); line-height:1.8;">
+                        <h4 style="color:var(--accent-blue); margin-bottom:0.75rem; font-size:0.9rem;"><i class="fas fa-info-circle" style="margin-right:6px;"></i>字段说明</h4>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px,1fr)); gap:0.4rem 2rem;">
+                            <p><b style="color:#f8fafc;">财年</b> - 该笔交易最终落入美国政府的财政年度。</p>
+                            <p><b style="color:#f8fafc;">国家</b> - 美国出口物资与资金最终流向的海外目标国家或地区。</p>
+                            <p><b style="color:#f8fafc;">申请人</b> - 向 EXIM 正式提交融资申请的核心发起人或中介。</p>
+                            <p><b style="color:#f8fafc;">出口商州</b> - 美国出口商注册所在州，用于观察资金在美国本土的地理分布。</p>
+                            <p><b style="color:#f8fafc;">出口商</b> - 负责制造并出口技术、设备或原材料的美国企业。</p>
+                            <p><b style="color:#f8fafc;">贷款方</b> - 当 EXIM 提供担保或保险时，实际出资的商业银行或金融机构。</p>
+                            <p><b style="color:#f8fafc;">借款方</b> - 实际承担债务的海外实体。</p>
+                            <p><b style="color:#f8fafc;">偿付担保方</b> - 借款方违约时负责兜底偿付的实体。</p>
+                            <p><b style="color:#f8fafc;">涉及矿产</b> - 依据行业代码与文本关键词识别出的关键矿产类别。</p>
+                            <p><b style="color:#f8fafc;">授权金额</b> - EXIM 批准的融资上限或授权额度。</p>
+                            <p><b style="color:#f8fafc;">实际放款</b> - 项目已实际发放或出运对应的金额。</p>
+                        </div>
+                    </div>
+
+                    <div class="search-container">
+                        <div class="search-box">
+                            <input type="text" id="tableSearch" placeholder="输入任意关键词，搜索全部项目字段">
+                            <i class="fas fa-search"></i>
+                        </div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table id="projectTable">
+                            <thead>
+                                <tr>
+                                    <th>财年</th>
+                                    <th>国家</th>
+                                    <th>申请人</th>
+                                    <th>出口商州</th>
+                                    <th>出口商</th>
+                                    <th>贷款方</th>
+                                    <th>借款方</th>
+                                    <th>偿付担保方</th>
+                                    <th>涉及矿产</th>
+                                    <th class="text-right">授权金额</th>
+                                    <th class="text-right">实际放款</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="pagination" class="pagination"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
